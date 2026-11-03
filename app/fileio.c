@@ -235,7 +235,7 @@ OSErr FileRead(const FileRef *f, Ptr *data, long *len)
 	return FileReadSteps(f, data, len, NULL);
 }
 
-enum { kReadPiece = 8192 };
+enum { kReadPiece = 2048 };            /* over AppleShare a piece can take a second */
 
 OSErr FileReadSteps(const FileRef *f, Ptr *data, long *len, FileStep step)
 {
