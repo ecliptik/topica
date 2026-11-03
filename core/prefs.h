@@ -25,6 +25,7 @@ typedef struct {
 	short yearFolders;          /* a post goes in a folder for its year: _posts/2026/ */
 	char wordService[160];      /* the Word Services checker: "Disk:Folder:Excalibur" */
 	char theme[32];             /* the colors: "Light", "Dark", "Solarized Dark"... */
+	short statusLine;           /* the status line under each post */
 } TopicaPrefs;
 
 void prefs_default(TopicaPrefs *p);

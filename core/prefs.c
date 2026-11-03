@@ -19,6 +19,7 @@ void prefs_default(TopicaPrefs *p)
 	p->lf = 1;
 	p->autosaveMinutes = 2;
 	p->format = 1;
+	p->statusLine = 1;
 }
 
 static void Copy(char *dst, size_t cap, const char *src, long n)
@@ -104,6 +105,8 @@ void prefs_read(TopicaPrefs *p, const char *text, long n)
 			Copy(p->wordService, sizeof(p->wordService), text + vs, ve - vs);
 		else if (Is(text + ks, ke - ks, "theme"))
 			Copy(p->theme, sizeof(p->theme), text + vs, ve - vs);
+		else if (Is(text + ks, ke - ks, "status-line"))
+			p->statusLine = !Is(text + vs, ve - vs, "off");
 	}
 }
 
@@ -129,14 +132,15 @@ long prefs_write(const TopicaPrefs *p, char eol, char *out, long cap)
 		"publish-key: %s%c"
 		"publish-year-folders: %s%c"
 		"spelling-checker: %s%c"
-		"theme: %s%c",
+		"theme: %s%c"
+		"status-line: %s%c",
 		eol, p->font, eol, p->size, eol, p->imagePath, eol, p->layout, eol,
 		p->profile == kProfileHugo ? "hugo" : "jekyll", eol,
 		p->utf8 ? "utf-8" : "mac-roman", eol, p->lf ? "lf" : "cr", eol, p->autosaveMinutes, eol,
 		p->format ? "on" : "off", eol, p->vi ? "on" : "off", eol, p->viJk ? "on" : "off", eol,
 		p->bridge, eol, p->bridgeKey, eol, p->yearFolders ? "on" : "off", eol,
 		p->wordService, eol,
-		p->theme, eol);
+		p->theme, eol, p->statusLine ? "on" : "off", eol);
 	if (out != NULL) {
 		if (n > cap)
 			return -1;

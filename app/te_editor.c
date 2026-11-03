@@ -395,6 +395,17 @@ Boolean EdSetText(Editor *ed, const char *text, long len)
 	return true;
 }
 
+Boolean EdAppend(Editor *ed, const char *text, long len)
+{
+	long n = (*ed->te)->teLength;
+
+	if (n + len > kMaxText)
+		return false;
+	TESetSelect(n, n, ed->te);
+	TEInsert((void *) text, len, ed->te);
+	return true;
+}
+
 /* Lines in the text, counting an empty last line after a final return */
 static short LineCount(Editor *ed)
 {

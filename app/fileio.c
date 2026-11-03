@@ -232,9 +232,16 @@ Boolean FileAskSave(const char *prompt, const char *defaultName, FileRef *f)
 
 OSErr FileRead(const FileRef *f, Ptr *data, long *len)
 {
+	return FileReadSteps(f, data, len, NULL);
+}
+
+enum { kReadPiece = 8192 };
+
+OSErr FileReadSteps(const FileRef *f, Ptr *data, long *len, FileStep step)
+{
 	short ref;
 	OSErr err, cerr;
-	long n;
+	long n, at = 0, piece;
 	Ptr p;
 
 	*data = NULL;
@@ -248,10 +255,19 @@ OSErr FileRead(const FileRef *f, Ptr *data, long *len)
 		if (p == NULL) {
 			err = memFullErr;
 		} else {
-			*len = n;
-			err = n > 0 ? FSRead(ref, len, p) : noErr;
-			if (err == eofErr)
-				err = noErr;
+			/* whole, or a piece at a time with word of how far it's got */
+			while (err == noErr && at < n) {
+				piece = step == NULL ? n - at : (n - at < kReadPiece ? n - at : kReadPiece);
+				err = FSRead(ref, &piece, p + at);
+				at += piece;
+				if (err == eofErr) {
+					err = noErr;
+					break;
+				}
+				if (err == noErr && step != NULL && !step(at, n))
+					err = kFileCanceled;
+			}
+			*len = at;
 			if (err == noErr)
 				*data = p;
 			else

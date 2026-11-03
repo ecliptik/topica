@@ -19,7 +19,7 @@ black and white, and networks without encryption.
 - **31-character file names**, the Mac's own limit. Save suggests a
   `YYYY-MM-DD-title.md` name cut to fit; Publish can still give the post
   a longer name on the blog.
-- **The Mac's clock decides "today".** Post Info's date, New Post's
+- **The Mac's clock decides "today".** Post Info's date, a new post's
   `{{date}}`, Save's suggested name and Publish's path all come from it.
   System 6's Control Panel sets the year in two digits, so 2026 is 1926
   to the Mac: Topica reads a year in the 1920s or 1930s as the 2020s or

@@ -24,6 +24,7 @@
 #include "editor.h"
 #include "images.h"
 #include "page.h"
+#include "settings.h"
 #include "preview.h"
 #include "theme.h"
 #include "util.h"
@@ -101,10 +102,10 @@ static void BarRect(Rect *r)
 	r->left = r->right - kScrollWidth + 1;
 	r->top -= 1;
 	r->right += 1;
-	if (gHost != NULL)
+	if (gHost != NULL && gPrefs.statusLine)
 		r->bottom += 1;                 /* down to the status line, above the grow box */
 	else
-		r->bottom -= kScrollWidth - 2;
+		r->bottom -= kScrollWidth - 2;  /* above the grow box */
 }
 
 static short PageWidth(void)

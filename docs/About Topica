@@ -4,7 +4,7 @@ Version @VERSION@
 Topica is a Markdown writer for blogs made with Jekyll, Hugo and other static site generators.
 
 Writing a post
-- File > New Post starts from front matter: the lines between the two "---" at the top. To start from your own, put a text file called Topica Template beside Topica or with its preferences; {{date}} in it becomes today's date. On System 7, any post made a stationery pad (the Finder's Get Info) opens the same way, as a new untitled post.
+- File > New starts a post from front matter: the lines between the two "---" at the top. To start from your own, put a text file called Topica Template beside Topica or with its preferences; {{date}} in it becomes today's date. On System 7, any post made a stationery pad (the Finder's Get Info) opens the same way, as a new untitled post.
 - On System 7.5 and later, drag selected text to move it within a post, or to copy it to another window or the desktop.
 - Post > Post Info (Command-E) fills in the title, description, category, tags, layout and date, in YAML front matter (between --- lines) or Hugo's TOML (between +++ lines).
 - Post > Insert Image writes a placeholder for a picture you'll add to the blog later.
@@ -12,6 +12,8 @@ Writing a post
 
 Formatting
 Topica shows Markdown's formatting as you write: headings and strong text in bold, emphasis in italics, code in Monaco, link text underlined. Post > Hide Formatting shows plain text. On a 68000 Mac (the Macintosh Plus, SE, 512Ke) formatting starts off, because it makes long posts slow to open; Post > Show Formatting turns it on.
+
+Under each post, the status line shows its words, reading time and line, and what Publish is doing. Post > Hide Status Line gives its room to the post.
 
 Post > Theme colors the post, its status line and the preview: Light or Dark on any Mac, and on a color Mac Solarized, TokyoNight, Amber CRT, System 7, Dracula, Nord, Green Screen, Classic, Monokai and Gruvbox. Printing stays black on white. Topica Lite has Light and Dark.
 

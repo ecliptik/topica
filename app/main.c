@@ -42,7 +42,7 @@ enum { kNewItem = 1, kOpenItem = 2, kCloseItem = 4, kSaveItem = 5, kSaveAsItem =
 enum { kUndoItem = 1, kRedoItem = 2, kCutItem = 4, kCopyItem = 5, kPasteItem = 6, kClearItem = 7, kSelectAllItem = 9,
 	kFindItem = 11, kFindAgainItem = 12, kReplaceAgainItem = 13, kSpellItem = 14, kWordSvcItem = 15, kPrefsItem = 17 };
 enum { kPostInfoItem = 1, kInsertImageItem = 3, kInsertLinkItem = 4, kFormattingItem = 6, kPreviewItem = 7,
-	kThemeItem = 8, kPublishItem = 10 };
+	kStatusItem = 8, kThemeItem = 9, kPublishItem = 11 };
 /* The Theme menu: Light and Dark, a line, then the color themes */
 #define ThemeItem(i) ((short) ((i) < 2 ? (i) + 1 : (i) + 2))
 #define ItemTheme(n) ((short) ((n) < 3 ? (n) - 1 : (n) - 2))
@@ -168,6 +168,7 @@ static void AdjustMenus(void)
 	Enable(post, kFormattingItem, target != NULL && DocCanStyle(target));
 	SetMenuItemText(post, kFormattingItem, gPrefs.format ? "\pHide Formatting" : "\pShow Formatting");
 	SetMenuItemText(post, kPreviewItem, PreviewShowing(target) ? "\pHide Preview" : "\pShow Preview");
+	SetMenuItemText(post, kStatusItem, gPrefs.statusLine ? "\pHide Status Line" : "\pShow Status Line");
 	Enable(post, kPreviewItem, target != NULL);
 	SetMenuItemText(post, kPublishItem, PublishBusy() ? "\pStop Publishing" : "\pPublish\311");
 	Enable(post, kPublishItem, target != NULL || PublishBusy());
@@ -302,6 +303,12 @@ static void DoMenu(long choice)
 				PreviewClose();
 			else if (d != NULL)
 				PreviewShow(d);
+			break;
+		}
+		if (item == kStatusItem) {
+			gPrefs.statusLine = !gPrefs.statusLine;
+			SettingsSave();
+			DocStatusLineChanged();
 			break;
 		}
 		if (item == kPublishItem && PublishBusy()) {

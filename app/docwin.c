@@ -31,6 +31,7 @@
 #include "findwin.h"
 #include "postinfo.h"
 #include "preview.h"
+#include "progress.h"
 #include "settings.h"
 #include "textdrag.h"
 #include "publishwin.h"
@@ -114,6 +115,19 @@ static short gUntitled;
 short DocMaxCount(void)
 {
 	return TOPICA_MAX_DOCS;
+}
+
+void DocStatusLineChanged(void)
+{
+	short i;
+	Doc *d;
+
+	for (i = 0; i < TOPICA_MAX_DOCS; i++)
+		if ((d = gDocs[i]) != NULL) {
+			Resized(d);
+			SetPort(d->w);
+			InvalRect(&d->w->portRect);
+		}
 }
 
 short DocCount(void)
@@ -201,11 +215,17 @@ static void PostArea(Doc *d, Rect *r)
 	r->right -= d->pane;
 }
 
+/* The status line's height: 0 when it's hidden (View-like, for every post) */
+static short StatusHeight(void)
+{
+	return gPrefs.statusLine ? kStatusHeight : 0;
+}
+
 static void ViewRect(Doc *d, Rect *r)
 {
 	PostArea(d, r);
 	r->right -= kScrollWidth - 1;
-	r->bottom -= kStatusHeight;
+	r->bottom -= StatusHeight();
 }
 
 void DocTextRect(Doc *d, Rect *r)
@@ -234,16 +254,43 @@ static void BarRect(Doc *d, Rect *r)
 	r->left = r->right - kScrollWidth + 1;
 	r->top -= 1;
 	r->right += 1;
-	r->bottom -= kStatusHeight - 1;
+	/* above the status line, or the grow box when the bar ends the window */
+	if (gPrefs.statusLine || d->pane == 0)
+		r->bottom -= kStatusHeight - 1;
+	else
+		r->bottom += 1;
 }
 
 /* Right of the post's scroll bar, above the status line, which runs under
-   both */
+   both (down to the bottom when it's hidden) */
 void DocPaneRect(Doc *d, Rect *r)
 {
 	*r = d->w->portRect;
 	r->left = (short) (r->right - d->pane + 1);
-	r->bottom -= kStatusHeight;
+	r->bottom -= StatusHeight();
+}
+
+/* The grow box; with no status line, without the line DrawGrowIcon draws
+   across the window's foot */
+static void GrowIcon(Doc *d)
+{
+	RgnHandle clip;
+	Rect r = d->w->portRect;
+
+	if (gPrefs.statusLine) {
+		DrawGrowIcon(d->w);
+		return;
+	}
+	clip = NewRgn();
+	if (clip == NULL)
+		return;
+	GetClip(clip);
+	r.left = (short) (r.right - kScrollWidth + 1);
+	r.top = (short) (r.bottom - kScrollWidth + 1);
+	ClipRect(&r);
+	DrawGrowIcon(d->w);
+	SetClip(clip);
+	DisposeRgn(clip);
 }
 
 static void StatusRect(Doc *d, Rect *r)
@@ -278,6 +325,10 @@ static void DrawStatus(Doc *d)
 	long words = d->words;
 	const char *step;
 
+	if (!gPrefs.statusLine) {
+		strcpy(d->viShown, vi_status(&d->vi));
+		return;
+	}
 	StatusRect(d, &r);
 	ThemePort();                        /* TextEdit leaves its last run's color */
 	EraseRect(&r);
@@ -695,10 +746,13 @@ Boolean DocCanStyle(Doc *d)
 static void ShowDoc(Doc *d)
 {
 	TouchAll(d);
+	DLOG(("ShowDoc: touched %lu", TickCount()));
 	Restyle(d);                         /* before it shows: no plain flash */
+	DLOG(("ShowDoc: restyled %lu", TickCount()));
 	SetTitle(d);
 	SyncScrollBar(d);
 	CountWords(d);
+	DLOG(("ShowDoc: counted %lu", TickCount()));
 	ShowWindow(d->w);
 	SelectWindow(d->w);
 }
@@ -889,25 +943,48 @@ void DocApplySettings(void)
 /* ---- files ---- */
 
 /* Reads a file into a doc's editor; 0 (after an alert) when it can't */
-static Boolean Load(Doc *d, const FileRef *f)
+/* Loading's share of the progress bar, in thousandths */
+static long gStepLo, gStepHi;
+
+static Boolean LoadStep(long done, long total)
+{
+	return ProgressStep(gStepLo + (total > 0 ? (gStepHi - gStepLo) * done / total : 0), 1000);
+}
+
+enum { kLoadPiece = 4096 };             /* characters into TextEdit at a time (about a second on a 68000) */
+
+/* Reads the post into d. A long one goes in a piece at a time, with a
+   progress window after a second; Cancel stops it before the post changes
+   (fresh: a post being opened, which can stop at any point) */
+static Boolean Load(Doc *d, const FileRef *f, Boolean fresh)
 {
 	Ptr data, text;
-	long len, n;
+	long len, n, at, end;
 	OSErr err;
 	int utf8;
-	char what[200], name[64];
+	char what[200], name[64], opening[64];
+	Boolean stopped = false;
 
 	CStr(name, f->name);
 	tp_sprintf(what, "\xD2%s\xD3 couldn\xD5t be opened.", name);
 	SetCursor(*GetCursor(watchCursor));
-	err = FileRead(f, &data, &len);
+	tp_sprintf(opening, "Opening \xD2%s\xD3\xC9", name);
+	ProgressBegin(opening);
+	DLOG(("Load: start %lu", TickCount()));
+	gStepLo = 0;
+	gStepHi = 300;
+	err = FileReadSteps(f, &data, &len, LoadStep);
+	DLOG(("Load: read %ld bytes %lu", len, TickCount()));
 	if (err != noErr) {
-		ErrorAlert(what, err);
+		ProgressEnd();
+		if (err != kFileCanceled)
+			ErrorAlert(what, err);
 		return false;
 	}
 	utf8 = tc_is_utf8(data, len);
 	n = tc_to_mac(data, len, NULL, 0, utf8);
 	if (n > EdMaxLength()) {
+		ProgressEnd();
 		DisposePtr(data);
 		tp_sprintf(what, "\xD2%s\xD3 is too long to open: the most is %ld characters.", name, EdMaxLength());
 		ShowNote(what);
@@ -915,14 +992,43 @@ static Boolean Load(Doc *d, const FileRef *f)
 	}
 	text = NewPtr(n > 0 ? n : 1);
 	if (text == NULL) {
+		ProgressEnd();
 		DisposePtr(data);
 		ErrorAlert(what, memFullErr);
 		return false;
 	}
 	(void) tc_to_mac(data, len, text, n, utf8);
 	DisposePtr(data);
-	(void) EdSetText(d->ed, text, n);
+	DLOG(("Load: converted %lu", TickCount()));
+	if (!ProgressStep(400, 1000)) {
+		ProgressEnd();
+		DisposePtr(text);
+		return false;
+	}
+	/* into TextEdit a piece at a time, each ending a line: TextEdit wraps
+	   only the new lines, and the bar moves */
+	gStepLo = 400;
+	gStepHi = 1000;
+	if (n == 0)
+		(void) EdSetText(d->ed, text, 0);
+	for (at = 0; at < n && !stopped; at = end) {
+		end = at + kLoadPiece < n ? at + kLoadPiece : n;
+		while (end < n && text[end - 1] != '\r')
+			end++;
+		if (at == 0)
+			(void) EdSetText(d->ed, text, end);
+		else
+			(void) EdAppend(d->ed, text + at, end - at);
+		if (!LoadStep(end, n) && fresh)
+			stopped = true;
+	}
+	DLOG(("Load: set text %lu", TickCount()));
 	DisposePtr(text);
+	ProgressEnd();
+	if (stopped)
+		return false;
+	EdSetSelection(d->ed, 0, 0);
+	EdScrollTo(d->ed, 0);
 	undo_clear(&d->undo);
 	d->dirty = false;
 	d->changes++;
@@ -930,8 +1036,7 @@ static Boolean Load(Doc *d, const FileRef *f)
 	d->editFrom = 0;
 	d->editTo = n;
 	d->editDelta = 0;
-	InitCursor();
-	return true;
+	return true;                        /* the watch stays while the caller styles it */
 }
 
 /* A stationery pad opened: an untitled post with the pad's text, {{date}}
@@ -975,7 +1080,7 @@ Doc *DocOpen(const FileRef *f)
 	d = MakeDoc();
 	if (d == NULL)
 		return NULL;
-	if (!Load(d, f)) {
+	if (!Load(d, f, true)) {
 		for (i = 0; i < TOPICA_MAX_DOCS; i++)
 			if (gDocs[i] == d)
 				gDocs[i] = NULL;
@@ -984,6 +1089,7 @@ Doc *DocOpen(const FileRef *f)
 		DragRemove(d->w);
 		DisposeWindow(d->w);
 		DisposePtr((Ptr) d);
+		InitCursor();
 		return NULL;
 	}
 	if (pad) {
@@ -992,7 +1098,10 @@ Doc *DocOpen(const FileRef *f)
 		d->file = *f;
 		d->hasFile = true;
 	}
+	DLOG(("DocOpen: before ShowDoc %lu", TickCount()));
 	ShowDoc(d);
+	DLOG(("DocOpen: shown %lu", TickCount()));
+	InitCursor();
 	return d;
 }
 
@@ -1084,7 +1193,7 @@ void DocRevert(Doc *d)
 	NoDialogHelp();
 	if (CautionAlert(kRevertAlert, (ModalFilterUPP) StandardFilter) != kOK)
 		return;
-	if (Load(d, &d->file)) {
+	if (Load(d, &d->file, false)) {
 		TouchAll(d);
 		Restyle(d);
 		SetPort(d->w);
@@ -1092,6 +1201,7 @@ void DocRevert(Doc *d)
 		SyncScrollBar(d);
 		CountWords(d);
 	}
+	InitCursor();
 }
 
 Boolean DocClose(Doc *d, Boolean quitting)
@@ -1249,7 +1359,7 @@ void DocUpdate(Doc *d)
 		PreviewPaneDraw();
 	ThemePlain();
 	DrawControls(d->w);
-	DrawGrowIcon(d->w);
+	GrowIcon(d);
 	ThemePort();
 	DrawStatus(d);
 	EndUpdate(d->w);
@@ -1263,7 +1373,7 @@ void DocActivate(Doc *d, Boolean active)
 	EdActivate(d->ed, active);
 	ThemePlain();
 	HiliteControl(d->vbar, active ? 0 : 255);
-	DrawGrowIcon(d->w);
+	GrowIcon(d);
 	ThemePort();
 	if (d->pane > 0)
 		PreviewPaneActivate(active);

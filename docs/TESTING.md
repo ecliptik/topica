@@ -70,7 +70,7 @@ file beside the application.
 
 ## What to check by hand
 
-- New Post, Post Info, typing, Undo and Redo, Save, Revert, Close and Quit
+- New, Post Info, typing, Undo and Redo, Save, Revert, Close and Quit
   with unsaved changes.
 - Formatting: open "Formatting", type emphasis, open and close a code
   fence (the rest of the post restyles), Undo, Hide and Show Formatting,

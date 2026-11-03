@@ -36,6 +36,8 @@ void DocShowSelection(Doc *d);
 /* A word in the status line for a few seconds, for what has nothing else
    to show (Find's "Not found"); note is a literal, kept as it is */
 void DocNote(Doc *d, const char *note);
+/* After Post > Show/Hide Status Line (gPrefs.statusLine): every post laid out again */
+void DocStatusLineChanged(void);
 Doc *DocFront(void);               /* the front document window, or NULL */
 short DocCount(void);
 short DocMaxCount(void);

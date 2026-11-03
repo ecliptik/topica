@@ -255,8 +255,10 @@ pascal Boolean StandardFilter(DialogPtr d, EventRecord *e, short *item)
 	if (e->what == keyDown || e->what == autoKey) {
 		char c = (char) (e->message & charCodeMask);
 		if (c == '\r' || c == 0x03) {
-			FlashButton(d, kOK);
-			*item = kOK;
+			/* the default button: OK, or the one an alert's stage names (Revert's Cancel) */
+			short def = ((DialogPeek) d)->aDefItem > 0 ? ((DialogPeek) d)->aDefItem : kOK;
+			FlashButton(d, def);
+			*item = def;
 			return true;
 		}
 		if (c == 0x1B || ((e->modifiers & cmdKey) && c == '.')) {

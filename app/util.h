@@ -31,7 +31,8 @@ enum {
 	kLinkDialog = 144,
 	kSpellDialog = 145,
 	kPublishDialog = 146,
-	kPrintingDialog = 148
+	kPrintingDialog = 148,
+	kProgressDialog = 149       /* a message, a bar, Cancel (progress.c) */
 };
 
 /* C string to Pascal string (cut at 255) and back */

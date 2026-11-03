@@ -23,7 +23,7 @@ resource 'MENU' (128, "Apple") {
 resource 'MENU' (129, "File") {
 	129, textMenuProc, 0x16FB, enabled, "File",
 	{
-		"New Post", noIcon, "N", noMark, plain;
+		"New", noIcon, "N", noMark, plain;
 		"Open\311", noIcon, "O", noMark, plain;
 		"-", noIcon, noKey, noMark, plain;
 		"Close", noIcon, "W", noMark, plain;
@@ -68,7 +68,7 @@ resource 'MENU' (130, "Edit") {
 /* Theme is a submenu: hierarchicalMenu (\033) as its key, the menu (133,
    main.c fills it) as its mark */
 resource 'MENU' (131, "Post") {
-	131, textMenuProc, 0x2ED, enabled, "Post",
+	131, textMenuProc, 0x5ED, enabled, "Post",
 	{
 		"Post Info\311", noIcon, "E", noMark, plain;
 		"-", noIcon, noKey, noMark, plain;
@@ -77,6 +77,7 @@ resource 'MENU' (131, "Post") {
 		"-", noIcon, noKey, noMark, plain;
 		"Hide Formatting", noIcon, noKey, noMark, plain;
 		"Show Preview", noIcon, "R", noMark, plain;
+		"Hide Status Line", noIcon, noKey, noMark, plain;
 		"Theme", noIcon, "\033", "\205", plain;
 		"-", noIcon, noKey, noMark, plain;
 		"Publish\311", noIcon, noKey, noMark, plain
@@ -156,21 +157,23 @@ resource 'DITL' (130, "Message", purgeable) {
 	}
 };
 
+/* Cancel is the default: Revert throws changes away (the HIG's rule for
+   a dangerous choice) */
 resource 'ALRT' (131, "Revert", purgeable) {
 	{ 88, 82, 204, 430 }, 131,
 	{
-		OK, visible, sound1;
-		OK, visible, sound1;
-		OK, visible, sound1;
-		OK, visible, sound1;
+		Cancel, visible, sound1;
+		Cancel, visible, sound1;
+		Cancel, visible, sound1;
+		Cancel, visible, sound1;
 	},
 	alertPositionMainScreen
 };
 
 resource 'DITL' (131, "Revert", purgeable) {
 	{
-		{ 84, 266, 104, 334 }, Button { enabled, "Revert" };
-		{ 84, 186, 104, 254 }, Button { enabled, "Cancel" };
+		{ 84, 186, 104, 254 }, Button { enabled, "Revert" };
+		{ 84, 266, 104, 334 }, Button { enabled, "Cancel" };      /* the default, on the right */
 		{ 12, 60, 72, 334 }, StaticText { disabled,
 			"Revert to the last saved version of \322^0\323? Your changes will be lost." };
 	}
@@ -407,6 +410,18 @@ resource 'DITL' (146, "Publish", purgeable) {
 		{ 150, 14, 166, 94 }, StaticText { disabled, "Key:" };
 		{ 8, 14, 26, 300 }, StaticText { disabled, "Publish" };
 		{ 30, 14, 64, 386 }, StaticText { disabled, "" };
+	}
+};
+
+/* Work that takes a while (opening a long post): what, how far, Cancel */
+resource 'DLOG' (149, "Progress", purgeable) {
+	{ 0, 0, 98, 320 }, dBoxProc, invisible, noGoAway, 0x0, 149, "", noAutoCenter
+};
+resource 'DITL' (149, "Progress", purgeable) {
+	{
+		{ 12, 16, 44, 304 }, StaticText { disabled, "" };
+		{ 50, 16, 62, 304 }, UserItem { disabled };
+		{ 68, 236, 88, 304 }, Button { enabled, "Cancel" };
 	}
 };
 

@@ -29,6 +29,11 @@ Boolean FileAskSave(const char *prompt, const char *defaultName, FileRef *f);
 
 /* Reads a whole file into a new pointer (the caller disposes of it) */
 OSErr FileRead(const FileRef *f, Ptr *data, long *len);
+/* The same, a piece at a time, step told how far after each: when it
+   returns 0 the read stops with kFileCanceled */
+enum { kFileCanceled = -128 };      /* userCanceledErr */
+typedef Boolean (*FileStep)(long done, long total);
+OSErr FileReadSteps(const FileRef *f, Ptr *data, long *len, FileStep step);
 
 /*
  * Writes a whole file safely: into a temporary file beside it first, then

@@ -51,6 +51,7 @@ set(TOPICA_SOURCES
     app/spellwin.c
     app/publishwin.c
     app/theme.c
+    app/progress.c
     core/textconv.c
     core/frontmatter.c
     core/undo.c

@@ -24,7 +24,7 @@
     the top when the word would be under it.
   - Italics in the preview leave room for their slant before the next word.
   - A Mac whose clock says 1926 means 2026: System 6's Control Panel sets
-    the year in two digits. Post Info, New Post, Save and Publish read a
+    the year in two digits. Post Info, New, Save and Publish read a
     year in the 1920s or 1930s as the 2020s or 2030s.
   - Publish names a post after its file, as it does a draft
     (notes.md goes to _posts/2026-11-03-notes.md); a post with no date
@@ -39,6 +39,16 @@
   - Post › Theme works with no post open, from the empty preview too.
   - Check Spelling offers a word with only its capital missing first
     (macintosh: Macintosh before mackintosh).
+  - Opening a long post shows a window after a second with how far it's
+    got and a Cancel button (Command-period and Escape too); the post is
+    read a piece at a time, so a file server's slow reads move the bar.
+    Reading a post's UTF-8 takes half the time it did on a 68000.
+  - Post › Hide Status Line gives the status line's room to the post, in
+    every window; Show Status Line brings it back. Kept in Preferences
+    (status-line).
+  - File › New Post is File › New, as the Human Interface Guidelines have it.
+  - Revert's alert has Cancel as its default button, on the right: Return
+    no longer throws changes away.
   - Find, Check Spelling and Post Info keep the scroll bar and the status
     line's Line with the selection they move.
   - The Headings menu works with the preview's window in front: it brings

@@ -51,7 +51,7 @@ to write to a real floppy. The `.sit` and
 
 1. Copy **Topica** and **Topica Dictionary** to the same folder on your
    Mac. The dictionary is for Check Spelling; Topica runs without it.
-2. Open Topica, then File › New Post (⌘N), or File › Open a Markdown
+2. Open Topica, then File › New (⌘N), or File › Open a Markdown
    file. Posts from a file server open too, typed or not.
 3. Post › Post Info (⌘E) fills in the front matter; File › Save suggests a
    `YYYY-MM-DD-title.md` name.
@@ -110,7 +110,7 @@ to write to a real floppy. The `.sit` and
   category, tags, layout and date in a dialog, and rewrites only those
   lines. Keys it doesn't know, comments and list styles stay as they were;
   values that need YAML quotes get them.
-- **New Post** (⌘N) starts from a front-matter template, or your own: a
+- **New** (⌘N) starts a post from a front-matter template, or your own: a
   text file called "Topica Template" beside Topica, where `{{date}}`
   becomes today's date. Save suggests a `YYYY-MM-DD-title.md` name that
   fits the Mac's 31 characters.
@@ -131,7 +131,8 @@ to write to a real floppy. The `.sit` and
   image folder and autosave, in a text file you can read.
 - **Crash recovery:** unsaved posts are copied aside when you pause, and
   come back after a crash.
-- **The status line** shows the words, the reading time and the line.
+- **The status line** shows the words, the reading time and the line;
+  Post › Hide Status Line gives its room to the post.
 - **Mac manners:** the 1992 Human Interface Guidelines' menus and alerts
   (Save, Don't Save, Cancel), ⌘. cancels dialogs, the Clipboard is shared
   with desk accessories, documents open from the Finder (System 7's Apple

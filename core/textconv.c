@@ -83,7 +83,12 @@ int tc_is_utf8(const char *in, long n)
 	unsigned long cp;
 
 	while (i < n) {
-		int len = Utf8Next(p + i, n - i, &cp);
+		int len;
+		if (p[i] < 0x80) {              /* plain ASCII, the most of a post: quickly */
+			i++;
+			continue;
+		}
+		len = Utf8Next(p + i, n - i, &cp);
 		if (len == 0)
 			return 0;
 		i += len;
@@ -102,7 +107,19 @@ long tc_to_mac(const char *in, long n, char *out, long cap, int utf8)
 	while (i < n) {
 		unsigned long cp;
 		int len, r, d;
+		unsigned char c;
 
+		/* a run of plain ASCII, the most of a post, in a tight loop (a pass
+		   a character at a time costs seconds on a 68000) */
+		if (out != NULL) {
+			while (i < n && (c = p[i]) < 0x80 && c != '\r' && c != '\n' && o < cap)
+				out[o++] = (char) c, i++;
+		} else {
+			while (i < n && (c = p[i]) < 0x80 && c != '\r' && c != '\n')
+				o++, i++;
+		}
+		if (i >= n)
+			break;
 		if (p[i] == '\r') {
 			PUT('\r');
 			i += (i + 1 < n && p[i + 1] == '\n') ? 2 : 1;

@@ -63,6 +63,9 @@ void EdSetSelection(Editor *ed, long start, long end);
 Boolean EdReplace(Editor *ed, long start, long end, const char *text, long len);
 /* Replaces all the text (no undo); 0 when it is too long */
 Boolean EdSetText(Editor *ed, const char *text, long len);
+/* Adds text at the end (no undo, no drawing to speak of: for loading a
+   post a piece at a time); 0 when it would be too long */
+Boolean EdAppend(Editor *ed, const char *text, long len);
 
 /* Scrolling, in lines: the first line shown, the most it can be, and
    how many lines fit */

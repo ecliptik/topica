@@ -25,7 +25,8 @@ menu 131
 4: Inserts a Markdown link; the selection becomes its text.
 6: Shows Markdown styled as you write (slow on a 68000 Mac).
 7: Shows the post laid out as its web page.
-10: Sends the post to topica-bridge, which puts it on the blog's drafts branch.
+8: The line under each post with its words, reading time and line number.
+11: Sends the post to topica-bridge, which puts it on the blog's drafts branch.
 
 menu 133
 missing: | Color themes need a color Mac.
@@ -40,7 +41,7 @@ dialog 143
 13: What the web expects. Characters a Mac can't show are kept as they are.
 14: For posts other Mac applications will open.
 15: The folder Insert Image starts an image's address with, like /assets/images/.
-16: The layout New Post gives a Jekyll post.
+16: The layout a new Jekyll post starts with.
 17: How often Topica keeps a copy of an unsaved post, for after a crash.
 27: vi's normal, insert and visual modes. Escape or Command-period ends insert mode.
 28: Typing j then k quickly in insert mode is Escape.

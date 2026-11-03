@@ -676,16 +676,16 @@ static void TestPrefs(void)
 	prefs_default(&p);
 	CHECK_STR(p.font, "Monaco");
 	CHECK(p.size == 9 && p.utf8 && p.lf && p.autosaveMinutes == 2 && p.profile == kProfileJekyll && p.format);
-	CHECK(!p.vi && !p.viJk && p.bridge[0] == '\0' && p.bridgeKey[0] == '\0' && !p.yearFolders);
+	CHECK(!p.vi && !p.viJk && p.bridge[0] == '\0' && p.bridgeKey[0] == '\0' && !p.yearFolders && p.statusLine);
 	{
 		const char *text = "publish-bridge: 10.0.2.2:8023\rpublish-key: a b:c\r# a comment\rfont: Geneva\rsize: 12\rblog: hugo\rencoding: mac-roman\r"
 			"line-ends: cr\rautosave-minutes: 5\rimage-folder: /img/\rlayout: page\runknown: x\rformatting: off\rvi: on\r"
-			"publish-year-folders: on\rspelling-checker: Disk:Apps:Excalibur 2.6\rtheme: Solarized Dark\r";
+			"publish-year-folders: on\rspelling-checker: Disk:Apps:Excalibur 2.6\rtheme: Solarized Dark\rstatus-line: off\r";
 		prefs_read(&p, text, (long) strlen(text));
 	}
 	CHECK_STR(p.font, "Geneva");
 	CHECK(p.size == 12 && p.profile == kProfileHugo && !p.utf8 && !p.lf && p.autosaveMinutes == 5 && !p.format);
-	CHECK(p.vi && !p.viJk && p.yearFolders);
+	CHECK(p.vi && !p.viJk && p.yearFolders && !p.statusLine);
 	CHECK_STR(p.wordService, "Disk:Apps:Excalibur 2.6");
 	CHECK_STR(p.theme, "Solarized Dark");
 	CHECK_STR(p.imagePath, "/img/");
