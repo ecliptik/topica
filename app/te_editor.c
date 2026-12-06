@@ -141,17 +141,22 @@ void EdSetView(Editor *ed, const Rect *view)
 {
 	TEPtr t;
 	Rect r;
-	short top;
+	short top, width;
 
 	TextRect(view, &r);
 	HLock((Handle) ed->te);
 	t = *ed->te;
 	top = t->viewRect.top - t->destRect.top;    /* keep the scroll position */
+	width = (short) (t->destRect.right - t->destRect.left);
 	t->viewRect = r;
 	t->destRect = r;
 	OffsetRect(&t->destRect, 0, (short) -top);
 	HUnlock((Handle) ed->te);
-	TECalText(ed->te);
+	/* only a new width wraps the lines again: a taller or shorter window
+	   (the status line, the grow box pulled down) needs no TECalText,
+	   which takes seconds for a long post on a 68000 */
+	if (r.right - r.left != width)
+		TECalText(ed->te);
 }
 
 void EdSetFont(Editor *ed, short font, short size)

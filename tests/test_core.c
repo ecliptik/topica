@@ -1191,6 +1191,11 @@ static void TestMdhtml(void)
 	HTML("[![img](i.png)](http://x)", "<p><a href=\"http://x\"><img src=\"i.png\" alt=\"img\"></a></p>\n");
 	HTML("See [it][r].\n\n[r]: http://r.x", "<p>See <a href=\"http://r.x\">it</a>.</p>\n");
 	HTML("A < B & C &amp; D &#233;", "<p>A &lt; B &amp; C &amp; D &#233;</p>\n");
+	/* Mac Roman past ASCII as references: Windows-1252's number where it has
+	   one (\xA5 bullet, \xD0 en dash, \xD2 \xD3 quotes), Latin-1 (\x8E
+	   e-acute), else Unicode (\xAD not equal); an entity Mac Roman lacks stays */
+	HTML("caf\x8E \xA5 1\xD0" "2 \xD2q\xD3 \xAD &#xFF41;",
+		"<p>caf&#233; &#149; 1&#150;2 &#147;q&#148; &#8800; &#xFF41;</p>\n");
 	HTML("`a < b && c`", "<p><code>a &lt; b &amp;&amp; c</code></p>\n");
 	HTML("x <em>raw</em> {{ site.url }} {: .c}", "<p>x <em>raw</em> {{ site.url }} </p>\n");
 	HTML("A note[^1].", "<p>A note<sup>1</sup>.</p>\n");
@@ -1218,6 +1223,21 @@ static void TestMdhtml(void)
 	CHECK(strstr(out, "<header class=\"post-header\">\n<h1 class=\"post-title\">A &lt;post&gt; &amp; more</h1>\n"
 		"<p class=\"post-meta\">Jan 2, 2026</p>\n</header>\n<div class=\"post-content\">\n<p>Hi</p>\n</div>\n") != NULL);
 	CHECK(strstr(out, "<meta charset=\"utf-8\">") != NULL);
+	{
+		/* the whole page is ASCII, the post-meta's bullet too */
+		static const char kMeta[] = "---\ntitle: Caf\x8E\ndate: 2026-01-02\ncategory: retro\n---\nHi\n";
+		long k;
+		int ascii = 1;
+		len = mh_page(kMeta, (long) strlen(kMeta), cls, out, sizeof(out) - 1);
+		CHECK(len > 0);
+		out[len > 0 ? len : 0] = '\0';
+		for (k = 0; k < len; k++)
+			if ((unsigned char) out[k] >= 0x80)
+				ascii = 0;
+		CHECK(ascii);
+		CHECK(strstr(out, "<title>Caf&#233;</title>") != NULL);
+		CHECK(strstr(out, "Jan 2, 2026 &#149; retro") != NULL);
+	}
 
 	/* any text at all */
 	{

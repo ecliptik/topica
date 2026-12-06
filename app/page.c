@@ -1082,41 +1082,76 @@ void PageDraw(Page *pg, const char *text, long n, long top, const Rect *r, Boole
 	PenNormal();
 }
 
+static Boolean KeepsWithNext(const PgBlock *p)
+{
+	return p->b.kind == MP_HEADING || p->what == kLinksHead;
+}
+
+/* Where a page that starts at top ends, at or above limit. A block that
+   runs over is split between lines, but not to leave one line of it alone
+   at the foot of the page or the head of the next (it goes over whole
+   then), and a heading goes over with the block after it */
 long PageBreak(Page *pg, const char *text, long n, long top, long limit)
 {
-	long i, len, at, best = limit;
-	PgBlock *p;
+	long i, len, at, best = limit, fit = 0, before, y, yFit, yPrev;
+	int lines, total;
+	PgBlock *p = NULL;
 	LayLine line;
-	long y;
 
 	HLock((Handle) pg->blocks);
 	for (i = 0; i < pg->count; i++) {
 		p = &(*pg->blocks)[i];
 		if (p->y + p->h <= limit)
 			continue;
-		if (p->y >= limit)
+		before = p->y - p->gap;
+		if (p->y >= limit) {
+			/* it starts below the limit: the break is in the gap above it */
+			best = before < limit ? before : limit;
+			fit = limit;
 			break;
+		}
 		/* the block runs over the limit */
-		best = p->y - p->gap > top ? p->y - p->gap : limit;
+		best = before;
+		fit = limit;
 		if (p->b.kind == MP_RULE || p->b.kind == MP_IMAGE)
 			break;
 		len = Text(pg, text, n, p, NULL, NULL);
 		if (len < 0)
 			break;
-		y = p->y + (Boxed(&p->b) ? kPad : 0);
+		y = yFit = yPrev = p->y + (Boxed(&p->b) ? kPad : 0);
 		at = 0;
+		lines = total = 0;
 		do {
 			at = lay_line(&pg->f, &p->b, pg->buf, pg->sty, len, at, LineRoom(pg, p), &line);
-			if (y + line.height > limit)
-				break;
 			y += line.height;
-			if (y > top)
-				best = y;
+			total++;
+			if (y <= limit) {
+				yPrev = yFit;
+				yFit = y;
+				lines++;
+			}
 		} while (at < len);
+		if (yFit > top)
+			fit = yFit;             /* as many lines as fit: the way out */
+		if (lines >= 2 && total - lines >= 2)
+			best = yFit;
+		else if (lines >= 3 && total - lines == 1)
+			best = yPrev;           /* two lines go over, not one */
+		else if (lines == total)
+			best = yFit;            /* only the box's bottom edge runs over */
+		/* else the whole block goes over: best is before it */
 		break;
 	}
+	/* a heading right above the break goes over with what follows it */
+	if (p != NULL && i < pg->count && i > 0 && best <= p->y) {
+		PgBlock *h = &(*pg->blocks)[i - 1];
+		if (KeepsWithNext(h) && h->y - h->gap > top)
+			best = h->y - h->gap;
+	}
 	HUnlock((Handle) pg->blocks);
-	return best > top ? best : limit;
+	if (best > top)
+		return best;
+	return fit > top ? fit : limit;
 }
 
 long PageSourceAt(const Page *pg, long y)

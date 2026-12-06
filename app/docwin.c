@@ -1145,6 +1145,7 @@ static void SuggestName(Doc *d, char *out, int cap)
 	char title[128];
 	DateTimeRec dt;
 	const char *t;
+	short year;
 
 	if (d->hasFile) {
 		CStr(out, d->file.name);
@@ -1154,9 +1155,11 @@ static void SuggestName(Doc *d, char *out, int cap)
 	(void) fm_get(t, EdLength(d->ed), "title", title, sizeof(title));
 	EdUnlockText(d->ed);
 	/* a Mac with no clock battery wakes up in 1904: no date then; Hugo
-	   posts carry their date inside */
-	post_filename(ClockDate(&dt) && gPrefs.profile != kProfileHugo ? dt.year : 0, dt.month, dt.day,
-		title, 31, out, cap);
+	   posts carry their date inside. Read the clock before dt is passed:
+	   the arguments are evaluated in no set order (GCC on the 68000 reads
+	   dt.month and dt.day first) */
+	year = ClockDate(&dt) && gPrefs.profile != kProfileHugo ? dt.year : 0;
+	post_filename(year, dt.month, dt.day, title, 31, out, cap);
 }
 
 Boolean DocSaveAs(Doc *d)

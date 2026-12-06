@@ -80,10 +80,19 @@ file beside the application.
   typing with the preview open (it catches up after a pause), a
   double-click going back to the post, resizing, colors on System 7.
 - Export HTML of "Formatting": the file matches what the host tests'
-  `mh_page` makes.
-- Print and Page Setup: on System 7 the job reaches PrintMonitor. In Snow
-  the ImageWriter driver prints the page, then waits for good in
-  `PrPicFile` for a printer that isn't there: stop Snow.
+  `mh_page` makes, and is ASCII. Open it in a browser of the day too
+  (Netscape 2 on System 7): the byline's bullet, curly quotes and dashes
+  must show as themselves.
+- Print and Page Setup: on System 7, choose LaserWriter 8 in the Chooser
+  (AppleTalk can stay off; OK its warning), then Print with Destination:
+  File. The PostScript file lands where you save it (the shared folder),
+  and Ghostscript shows its pages on the host:
+  `gs -sDEVICE=png16m -r60 -o p%d.png post.ps`. Check a long post for
+  headings left at a page's foot and lines left alone. In Snow the
+  ImageWriter driver prints the page, then waits for good in `PrPicFile`
+  for a printer that isn't there: stop Snow.
+- Large screens: Basilisk II at `screen win/1920/1200` (a copy of the
+  prefs): the pane, the zoom box, alerts and dialogs centered.
 - vi keys: turn them on in Preferences; motions, dd, cw and typing,
   ⌘. (or Esc), u undoing a change in one step, ., V and d, p; the status
   line's INSERT.

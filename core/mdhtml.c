@@ -5,17 +5,60 @@
 #include "frontmatter.h"
 #include "mdhtml.h"
 #include "mdpage.h"
+#include "textconv.h"
 
 typedef struct {
 	char *out;
 	long cap, len;
 } Out;
 
-static void Put(Out *o, char c)
+static void PutRaw(Out *o, char c)
 {
 	if (o->out != NULL && o->len < o->cap)
 		o->out[o->len] = c;
 	o->len++;
+}
+
+/* Unicode for Windows-1252's 0x80-0x9F (0: none there) */
+static const unsigned short kW1252[32] = {
+	0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+	0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0,
+	0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+	0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178
+};
+
+/* The page is plain ASCII: a Mac Roman character past it goes out as a
+   decimal reference. Netscape 2 and its kind know only &#0; to &#255;,
+   and read &#128; to &#159; as Windows-1252 (curly quotes, dashes, the
+   bullet), as today's browsers still do; so those go by their Windows
+   number, Latin-1 by its own, and the rest by Unicode ("?" in an old
+   browser, right in a new one) */
+static void Put(Out *o, char c)
+{
+	unsigned long cp;
+	char buf[8];
+	int i = 0;
+
+	if ((unsigned char) c < 0x80) {
+		PutRaw(o, c);
+		return;
+	}
+	cp = tc_cp_from_roman((unsigned char) c);
+	if (cp > 0xFF)
+		for (i = 0; i < 32; i++)
+			if (kW1252[i] == cp) {
+				cp = (unsigned long) (0x80 + i);
+				break;
+			}
+	i = 0;
+	PutRaw(o, '&');
+	PutRaw(o, '#');
+	do
+		buf[i++] = (char) ('0' + cp % 10);
+	while ((cp /= 10) > 0);
+	while (i > 0)
+		PutRaw(o, buf[--i]);
+	PutRaw(o, ';');
 }
 
 static void PutN(Out *o, const char *s, long n)

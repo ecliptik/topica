@@ -236,11 +236,13 @@ void ExportHTML(Doc *d)
 		DisposePtr((Ptr) cls);
 	}
 	if (html != NULL) {
-		/* UTF-8 with LF line ends, as the page's charset says */
-		size = tc_to_disk(html, len, NULL, 0, 1, 1);
+		/* already ASCII (mdhtml.h): only the line ends change. Not UTF-8,
+		   which would turn the post's entities into bytes old browsers
+		   can't read */
+		size = tc_to_disk(html, len, NULL, 0, 0, 1);
 		out = NewPtr(size > 0 ? size : 1);
 		if (out != NULL)
-			(void) tc_to_disk(html, len, out, size, 1, 1);
+			(void) tc_to_disk(html, len, out, size, 0, 1);
 		DisposePtr(html);
 	}
 	if (out != NULL) {

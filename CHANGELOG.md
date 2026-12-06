@@ -53,6 +53,19 @@
     line's Line with the selection they move.
   - The Headings menu works with the preview's window in front: it brings
     the post forward at that heading, as a double-click in the preview does.
+  - Show and Hide Status Line, and a window made only taller or shorter,
+    no longer lay the whole post out again: a long post took seconds on a
+    68000 before the window redrew.
+  - Save As suggests today's date in an untitled post's name again (it had
+    read the date before asking the clock: 2026-29-00-untitled.md).
+  - Export HTML writes a page of plain ASCII: a character past it is a
+    numbered reference, by its Windows number where it has one (&#149; for
+    the bullet), which Netscape 2 and the other browsers of its day show
+    as today's browsers do. The UTF-8 page showed "‚Ä¢" for the bullet
+    there, and curly quotes and dashes the same way.
+  - Printing keeps a heading on the page with what follows it, and splits
+    a paragraph only where two lines or more go on each side (a link's
+    name and address stay together).
 - The preview's byline puts a bullet between the date and the category:
   System 6's Geneva has no middle dot, which showed as a box.
 - docs/LIMITS.md: what Topica doesn't do, and what it's been tried on.

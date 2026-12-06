@@ -74,6 +74,10 @@ black and white, and networks without encryption.
   512Ke). One post at a time has the pane.
 - **Export HTML** writes the Markdown as Topica reads it (above), with its
   own simple style. Liquid tags can't run outside the blog and show as text.
+  The page is plain ASCII. A character Windows-1252 lacks (≠, π, the Apple
+  logo) is a Unicode reference, which browsers before about 1997 show as
+  "?". Picture addresses stay as the post has them, so a page opened from
+  the disk shows a picture only where its address leads from there.
 - **Printing** prints that layout, in black and white whatever the theme.
 
 ## Publish
