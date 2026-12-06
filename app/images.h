@@ -20,6 +20,11 @@ void ImgSetBase(const FileRef *post);
 /* The picture at url [0, n): its size, 0 when there's none Topica can draw */
 Boolean ImgSize(const char *url, long n, short *w, short *h);
 
+/* The file the picture at url [0, n) is, found as the preview finds it,
+   whether or not Topica can draw it (a JPEG without QuickTime): its real
+   volume and folder ID. 0 when there's none. */
+Boolean ImgFile(const char *url, long n, FileRef *f);
+
 /* Draws it into r of the current port, scaled to fit; 0 when it couldn't */
 Boolean ImgDraw(const char *url, long n, const Rect *r);
 

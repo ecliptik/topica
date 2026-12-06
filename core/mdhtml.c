@@ -12,6 +12,9 @@ typedef struct {
 	long cap, len;
 } Out;
 
+static MhImageFn gImageFn;              /* mh_page_images' while it runs */
+static void *gImageCtx;
+
 static void PutRaw(Out *o, char c)
 {
 	if (o->out != NULL && o->len < o->cap)
@@ -250,9 +253,13 @@ static void Inline(Out *o, const char *t, long n, long cs, long le, const unsign
 				Esc(o, t, i + 1, i + 2, 0);
 				i += 2;
 			} else if (ch == '!' && i + 1 < le && t[i + 1] == '[' && (j = Close(t, i + 1, le, '[', ']')) > 0) {
+				static char addr[512];  /* off the stack: a 68000 has little */
 				(void) mp_link_url(t, n, i, buf, sizeof(buf));
 				PutS(o, "<img src=\"");
-				EscS(o, buf);
+				if (gImageFn != NULL && gImageFn(gImageCtx, buf, addr, (int) sizeof(addr)))
+					EscS(o, addr);
+				else
+					EscS(o, buf);
 				PutS(o, "\" alt=\"");
 				(void) mp_link_text(t, n, i, buf, sizeof(buf));
 				EscS(o, buf);
@@ -500,6 +507,26 @@ static const char kStyle[] =
 	".post-meta{color:#777}";
 
 long mh_page(const char *text, long n, unsigned char *cls, char *out, long cap)
+{
+	return mh_page_images(text, n, cls, out, cap, NULL, NULL);
+}
+
+static long Page(const char *text, long n, unsigned char *cls, char *out, long cap);
+
+long mh_page_images(const char *text, long n, unsigned char *cls, char *out, long cap,
+	MhImageFn fn, void *ctx)
+{
+	long len;
+
+	gImageFn = fn;
+	gImageCtx = ctx;
+	len = Page(text, n, cls, out, cap);
+	gImageFn = NULL;
+	gImageCtx = NULL;
+	return len;
+}
+
+static long Page(const char *text, long n, unsigned char *cls, char *out, long cap)
 {
 	Out o;
 	MpScan p;

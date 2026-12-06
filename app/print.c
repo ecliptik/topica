@@ -10,6 +10,7 @@
 #include <stdio.h>
 
 #include "../core/fmt.h"
+#include "../core/imgpath.h"
 #include "../core/mdhtml.h"
 #include "../core/textconv.h"
 #include "editor.h"
@@ -210,6 +211,91 @@ static void HtmlName(Doc *d, char *out)
 	strcat(out, ".html");
 }
 
+/* The page's folder while it's written, for its pictures' addresses */
+static short gPageVRef;
+static long gPageDir;
+
+enum { kMaxDepth = 32 };
+
+/* dir and the folders above it to the disk's top: ids[0] is dir. The count,
+   or -1 when it can't be read */
+static short Chain(short vRef, long dir, long *ids)
+{
+	short k = 0;
+	long id, parent;
+
+	while (k < kMaxDepth) {
+		if (FileFolder(vRef, dir, &id, &parent, NULL) != noErr)
+			return -1;
+		ids[k++] = id;
+		if (parent <= 1)
+			return k;
+		dir = parent;
+	}
+	return -1;
+}
+
+/* A name, URL-encoded, then sep, onto out at *o */
+static Boolean AddName(const unsigned char *name, const char *sep, char *out, int *o, int cap)
+{
+	int len = ip_url_name((const char *) name + 1, name[0], out + *o, cap - *o);
+	int s = (int) strlen(sep);
+
+	if (len < 0 || *o + len + s >= cap)
+		return false;
+	*o += len;
+	memcpy(out + *o, sep, (size_t) s + 1);
+	*o += s;
+	return true;
+}
+
+/* A picture the preview finds on the Mac gets an address from the page's
+   folder ("../assets/x.jpg"), or from its disk's top on another disk
+   ("file:///Disk/x.jpg"), so the page opened from the disk shows it; any
+   other keeps the post's (mdhtml.h) */
+static int PageImage(void *ctx, const char *url, char *out, int cap)
+{
+	static long pic[kMaxDepth], page[kMaxDepth];
+	FileRef f;
+	Str63 name;
+	long id, parent;
+	short np, ne, i, j, up = 0, down = -1;
+	int o = 0;
+
+	(void) ctx;
+	if (!ImgFile(url, (long) strlen(url), &f))
+		return 0;
+	if ((np = Chain(f.vRefNum, f.dirID, pic)) < 0)
+		return 0;
+	if (f.vRefNum == gPageVRef && (ne = Chain(gPageVRef, gPageDir, page)) > 0) {
+		/* the nearest folder both are in */
+		for (i = 0; i < np && down < 0; i++)
+			for (j = 0; j < ne; j++)
+				if (pic[i] == page[j]) {
+					down = i;
+					up = j;
+					break;
+				}
+	}
+	if (down < 0) {
+		if (cap < 9)
+			return 0;
+		strcpy(out, "file:///");
+		o = 8;
+		down = np;                      /* from the disk, named as its top folder is */
+	}
+	for (j = 0; j < up; j++) {
+		if (o + 3 >= cap)
+			return 0;
+		memcpy(out + o, "../", 4);
+		o += 3;
+	}
+	for (i = (short) (down - 1); i >= 0; i--)
+		if (FileFolder(f.vRefNum, pic[i], &id, &parent, name) != noErr || !AddName(name, "/", out, &o, cap))
+			return 0;
+	return AddName(f.name, "", out, &o, cap) ? 1 : 0;
+}
+
 void ExportHTML(Doc *d)
 {
 	Editor *ed = DocEditor(d);
@@ -225,13 +311,21 @@ void ExportHTML(Doc *d)
 	if (!FileAskSave("Export the post as HTML:", name, &f))
 		return;
 	SetCursor(*GetCursor(watchCursor));
+	{
+		FileRef post;
+		ImgSetBase(DocFile(d, &post) ? &post : NULL);
+	}
+	gPageVRef = f.vRefNum;
+	gPageDir = f.dirID;
+	if (FileRealFolder(&gPageVRef, &gPageDir) != noErr)
+		gPageVRef = 0;                  /* no folder: pictures on another disk's terms */
 	cls = (unsigned char *) NewPtr(n > 0 ? n : 1);
 	if (cls != NULL) {
 		text = EdLockText(ed);
-		len = mh_page(text, n, cls, NULL, 0);
+		len = mh_page_images(text, n, cls, NULL, 0, PageImage, NULL);
 		html = NewPtr(len);
 		if (html != NULL)
-			(void) mh_page(text, n, cls, html, len);
+			(void) mh_page_images(text, n, cls, html, len, PageImage, NULL);
 		EdUnlockText(ed);
 		DisposePtr((Ptr) cls);
 	}

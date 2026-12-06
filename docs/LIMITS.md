@@ -76,8 +76,11 @@ black and white, and networks without encryption.
   own simple style. Liquid tags can't run outside the blog and show as text.
   The page is plain ASCII. A character Windows-1252 lacks (≠, π, the Apple
   logo) is a Unicode reference, which browsers before about 1997 show as
-  "?". Picture addresses stay as the post has them, so a page opened from
-  the disk shows a picture only where its address leads from there.
+  "?". A picture the preview finds on the Mac gets an address from where
+  the page is saved ("../assets/x.jpg"), or a file:/// address from its
+  disk when the page goes on another disk, so the page opened there shows
+  it; moved elsewhere, or posted to the blog, it won't. Other pictures keep
+  the post's address.
 - **Printing** prints that layout, in black and white whatever the theme.
 
 ## Publish

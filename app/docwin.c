@@ -1909,11 +1909,55 @@ void DocGrow(Doc *d, Point where)
 	Resized(d);
 }
 
+enum { kZoomColumns = 100 };
+
+/* The window zoomed out: the screen's height, but only as wide as about
+   100 characters of the post's font (and the pane beside it), so lines
+   stay readable on a big screen. It stays where it is if it fits. */
+static void ZoomedRect(Doc *d, Rect *z)
+{
+	Rect s = qd.screenBits.bounds, g = d->w->portRect;
+	short width, cw, font = d->w->txFont, size = d->w->txSize;
+
+	SetPort(d->w);
+	LocalToGlobal((Point *) &g.top);
+	TextFont(SettingsFontNumber());
+	TextSize(gPrefs.size);
+	cw = CharWidth('0');
+	TextFont(font);
+	TextSize(size);
+	s.top += 20 + 18;                   /* the menu bar and a title bar */
+	InsetRect(&s, 4, 4);
+	width = (short) (kZoomColumns * cw + kScrollWidth + 8);
+	if (d->pane > 0)
+		width = (short) (width + d->pane);
+	if (width > s.right - s.left)
+		width = (short) (s.right - s.left);
+	z->left = g.left;
+	if (z->left + width > s.right)
+		z->left = (short) (s.right - width);
+	if (z->left < s.left)
+		z->left = s.left;
+	z->right = (short) (z->left + width);
+	z->top = s.top;
+	z->bottom = s.bottom;
+}
+
 void DocZoom(Doc *d, Point where, short part)
 {
 	SetPort(d->w);
 	if (!TrackBox(d->w, where, part))
 		return;
+	if (part == inZoomOut) {
+		Rect z, g = d->w->portRect;
+		ZoomedRect(d, &z);
+		LocalToGlobal((Point *) &g.top);
+		LocalToGlobal((Point *) &g.bottom);
+		if (EqualRect(&z, &g))
+			part = inZoomIn;            /* already that size: back to the user's */
+		else
+			(**(WStateData **) ((WindowPeek) d->w)->dataHandle).stdState = z;
+	}
 	EraseRect(&d->w->portRect);
 	ZoomWindow(d->w, part, false);
 	Resized(d);

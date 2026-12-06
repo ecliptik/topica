@@ -82,7 +82,9 @@ file beside the application.
 - Export HTML of "Formatting": the file matches what the host tests'
   `mh_page` makes, and is ASCII. Open it in a browser of the day too
   (Netscape 2 on System 7): the byline's bullet, curly quotes and dashes
-  must show as themselves.
+  must show as themselves. Save it beside the post, in another folder and
+  on another disk: the picture shows in each (src is "assets/...",
+  "../Topica/assets/..." and "file:///Unix/...").
 - Print and Page Setup: on System 7, choose LaserWriter 8 in the Chooser
   (AppleTalk can stay off; OK its warning), then Print with Destination:
   File. The PostScript file lands where you save it (the shared folder),
@@ -92,7 +94,9 @@ file beside the application.
   ImageWriter driver prints the page, then waits for good in `PrPicFile`
   for a printer that isn't there: stop Snow.
 - Large screens: Basilisk II at `screen win/1920/1200` (a copy of the
-  prefs): the pane, the zoom box, alerts and dialogs centered.
+  prefs): the pane, alerts and dialogs centered, and the zoom box (full
+  height, about 100 characters wide, plus the pane; a second click goes
+  back).
 - vi keys: turn them on in Preferences; motions, dd, cw and typing,
   ⌘. (or Esc), u undoing a change in one step, ., V and d, p; the status
   line's INSERT.

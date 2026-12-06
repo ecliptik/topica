@@ -144,3 +144,51 @@ unsigned long ip_type(const char *path)
 		}
 	return 0;
 }
+
+/* One byte as %XX */
+static int PutEsc(char *out, int o, int cap, unsigned int b)
+{
+	static const char kHex[] = "0123456789ABCDEF";
+
+	if (o + 3 >= cap)
+		return -1;
+	out[o] = '%';
+	out[o + 1] = kHex[(b >> 4) & 15];
+	out[o + 2] = kHex[b & 15];
+	return o + 3;
+}
+
+int ip_url_name(const char *name, int n, char *out, int cap)
+{
+	int i, o = 0;
+
+	if (cap < 1)
+		return -1;
+	for (i = 0; i < n; i++) {
+		unsigned char c = (unsigned char) name[i];
+		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+				c == '-' || c == '.' || c == '_' || c == '~') {
+			if (o + 1 >= cap)
+				return -1;
+			out[o++] = (char) c;
+		} else if (c < 0x80) {
+			if ((o = PutEsc(out, o, cap, c)) < 0)
+				return -1;
+		} else {
+			/* Mac Roman to UTF-8, each byte escaped */
+			unsigned long cp = tc_cp_from_roman(c);
+			if (cp < 0x800) {
+				if ((o = PutEsc(out, o, cap, (unsigned int) (0xC0 | (cp >> 6)))) < 0)
+					return -1;
+			} else {
+				if ((o = PutEsc(out, o, cap, (unsigned int) (0xE0 | (cp >> 12)))) < 0 ||
+						(o = PutEsc(out, o, cap, (unsigned int) (0x80 | ((cp >> 6) & 0x3F)))) < 0)
+					return -1;
+			}
+			if ((o = PutEsc(out, o, cap, (unsigned int) (0x80 | (cp & 0x3F)))) < 0)
+				return -1;
+		}
+	}
+	out[o] = '\0';
+	return o;
+}

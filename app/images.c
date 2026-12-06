@@ -43,6 +43,7 @@ typedef struct {
 	char url[256];                      /* the address as the post has it */
 	short len;
 	char state;
+	Boolean exists;                     /* file is the picture's, drawable or not */
 	FileRef file;
 	OSType type;
 	short w, h;                         /* its own size */
@@ -216,6 +217,7 @@ static Boolean Try(Img *e, long dir, const char *path)
 	DLOG(("Images: %s from %ld: %d", path, dir, err));
 	if (err != noErr)
 		return false;
+	e->exists = true;
 	ext = ip_type(path);
 	e->type = ext != 0 ? (OSType) ext : type;
 	e->state = Measure(e) ? kFound : kMissing;
@@ -231,6 +233,7 @@ static void Resolve(Img *e)
 	int kind = ip_path(e->url, e->len, path, (int) sizeof(path));
 
 	e->state = kMissing;
+	e->exists = false;
 	DLOG(("Images: %s is %d; base %d (%d, %ld)", e->url, kind, gHaveBase, gVRef, gDir));
 	if (!gHaveBase || kind == IP_NONE)
 		return;
@@ -270,6 +273,20 @@ Boolean ImgSize(const char *url, long n, short *w, short *h)
 		return false;
 	*w = e->w;
 	*h = e->h;
+	return true;
+}
+
+Boolean ImgFile(const char *url, long n, FileRef *f)
+{
+	Img *e = Lookup(url, n);
+
+	if (e == NULL)
+		return false;
+	if (e->state == kUnknown)
+		Resolve(e);
+	if (!e->exists)
+		return false;
+	*f = e->file;
 	return true;
 }
 

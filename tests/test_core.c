@@ -1175,6 +1175,16 @@ static void Html(const char *text, const char *want, int line)
 }
 #define HTML(text, want) Html((text), (want), __LINE__)
 
+/* Moves /assets/a.jpg, leaves the rest */
+static int PicHook(void *ctx, const char *url, char *out, int cap)
+{
+	(void) ctx;
+	if (strcmp(url, "/assets/a.jpg") != 0 || cap < 24)
+		return 0;
+	strcpy(out, "../assets/a%20x.jpg");
+	return 1;
+}
+
 static void TestMdhtml(void)
 {
 	static char out[4096];
@@ -1223,6 +1233,16 @@ static void TestMdhtml(void)
 	CHECK(strstr(out, "<header class=\"post-header\">\n<h1 class=\"post-title\">A &lt;post&gt; &amp; more</h1>\n"
 		"<p class=\"post-meta\">Jan 2, 2026</p>\n</header>\n<div class=\"post-content\">\n<p>Hi</p>\n</div>\n") != NULL);
 	CHECK(strstr(out, "<meta charset=\"utf-8\">") != NULL);
+	{
+		/* mh_page_images: the hook's address for a picture, or the post's */
+		static const char kPics[] = "![a](/assets/a.jpg) ![b](b.png)";
+		len = mh_page_images(kPics, (long) strlen(kPics), cls, out, sizeof(out) - 1, PicHook, NULL);
+		CHECK(len > 0);
+		out[len > 0 ? len : 0] = '\0';
+		CHECK(strstr(out, "<img src=\"../assets/a%20x.jpg\" alt=\"a\">") != NULL);
+		CHECK(strstr(out, "<img src=\"b.png\" alt=\"b\">") != NULL);
+		CHECK(mh_page_images(kPics, (long) strlen(kPics), cls, NULL, 0, PicHook, NULL) == len);
+	}
 	{
 		/* the whole page is ASCII, the post-meta's bullet too */
 		static const char kMeta[] = "---\ntitle: Caf\x8E\ndate: 2026-01-02\ncategory: retro\n---\nHi\n";
@@ -2258,6 +2278,20 @@ static void TestImgPath(void)
 	CHECK(ip_type(":x.webp") == 0);
 	CHECK(ip_type(":a.b:x") == 0);
 	CHECK(ip_type(":x") == 0);
+	{
+		char u[64];
+		CHECK(ip_url_name("My Pictures", 11, u, (int) sizeof(u)) == 13);
+		CHECK_STR(u, "My%20Pictures");
+		CHECK(ip_url_name("a/b?#%.jpg", 10, u, (int) sizeof(u)) > 0);
+		CHECK_STR(u, "a%2Fb%3F%23%25.jpg");
+		/* Mac Roman as UTF-8: \x8E e-acute, \xA5 bullet, \xF0 the Apple */
+		CHECK(ip_url_name("caf\x8E \xA5\xF0", 7, u, (int) sizeof(u)) > 0);
+		CHECK_STR(u, "caf%C3%A9%20%E2%80%A2%EF%A3%BF");
+		CHECK(ip_url_name("abc", 3, u, 4) == 3);
+		CHECK(ip_url_name("abc", 3, u, 3) == -1);
+		CHECK(ip_url_name("a b", 3, u, 5) == -1);   /* a%20b and its NUL need 6 */
+		CHECK(ip_url_name("a b", 3, u, 6) == 5);
+	}
 }
 
 int main(void)

@@ -66,6 +66,12 @@
   - Printing keeps a heading on the page with what follows it, and splits
     a paragraph only where two lines or more go on each side (a link's
     name and address stay together).
+  - Export HTML points a picture the preview finds on the Mac at its file,
+    from where the page is saved (../assets/images/x.jpg, or file:///Disk/...
+    on another disk), so the page opened from the disk shows it.
+  - The zoom box makes a post window as tall as the screen but only as
+    wide as about 100 characters of its font, and the preview pane beside
+    it: on a big screen the lines no longer run across the whole of it.
 - The preview's byline puts a bullet between the date and the category:
   System 6's Geneva has no middle dot, which showed as a box.
 - docs/LIMITS.md: what Topica doesn't do, and what it's been tried on.

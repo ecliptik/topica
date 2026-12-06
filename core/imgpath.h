@@ -28,4 +28,10 @@ void ip_leaf(const char *path, char *out, int cap);
    'PICT', 'BMPf', 'TIFF', '8BPS'), 0 when none */
 unsigned long ip_type(const char *path);
 
+/* A file or folder name (Mac Roman, n bytes) as one part of a URL's path:
+   UTF-8, and every byte but letters, digits and - . _ ~ as %XX ("My
+   Pictures" is My%20Pictures, "/" is %2F). out gets a C string; returns its
+   length, or -1 when it doesn't fit in cap. */
+int ip_url_name(const char *name, int n, char *out, int cap);
+
 #endif
