@@ -8,7 +8,7 @@ front matter, Markdown, and UTF-8 files a blog can use as they are.
 The name is Aristotle's *Topics*, his book on finding things to say: the
 *topoi*, the "places" a writer goes for material.
 
-> Topica is nearly 1.0. [docs/LIMITS.md](docs/LIMITS.md) says what it
+> Topica 1.0 is out. [docs/LIMITS.md](docs/LIMITS.md) says what it
 > doesn't do, and [TODO.md](TODO.md) what's coming.
 
 ![Topica on System 7 in the TokyoNight theme: a post on the left with

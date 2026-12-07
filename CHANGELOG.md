@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-07)
 
 - The preview is a pane in the post's window, on its right, where the
   screen has room (wider than 568 pixels); the line between them drags.
